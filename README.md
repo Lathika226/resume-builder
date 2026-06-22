@@ -1,70 +1,133 @@
-# Getting Started with Create React App
+# 🚀 AI Resume Builder
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+> **Build professional, ATS-optimized resumes in minutes — free, no sign-up.**
 
-## Available Scripts
+Built by **Lathika Baddam** · [lathikabaddam@gmail.com](mailto:lathikabaddam@gmail.com)  
+Powered by [Digital Heroes](https://digitalheroesco.com) 🦸
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## ✨ Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| Feature | Details |
+|---|---|
+| 📝 **6 Resume Sections** | Personal, Summary, Education, Skills, Projects, Certifications |
+| 🎨 **3 Resume Templates** | Modern Professional, ATS Friendly, Developer Portfolio |
+| ⚡ **Live Preview** | Instant updates as you type |
+| 📊 **Resume Score** | Resume Strength + ATS Score with improvement tips |
+| 💡 **Skill Recommendations** | Auto-suggests relevant skills based on detected role |
+| 📄 **PDF Export** | One-click A4 PDF download |
+| 🌙 **Dark / Light Mode** | Persisted across sessions |
+| 💾 **Auto-save** | All data saved to localStorage automatically |
+| 📱 **Fully Responsive** | Works on mobile, tablet, and desktop |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## 🗂 Project Structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+src/
+├── context/
+│   └── ResumeContext.jsx       # Global state (useContext + useReducer)
+├── hooks/
+│   └── useLocalStorage.js      # Persistent localStorage hook
+├── components/
+│   ├── layout/
+│   │   ├── Header.jsx          # Navigation bar
+│   │   └── Footer.jsx          # Digital Heroes footer
+│   ├── sections/               # Form input panels
+│   │   ├── PersonalInfo.jsx
+│   │   ├── Summary.jsx
+│   │   ├── Education.jsx
+│   │   ├── Skills.jsx
+│   │   ├── Projects.jsx
+│   │   └── Certifications.jsx
+│   ├── templates/              # Resume renderers
+│   │   ├── ModernTemplate.jsx
+│   │   ├── ATSTemplate.jsx
+│   │   └── DeveloperTemplate.jsx
+│   └── panels/
+│       ├── ScorePanel.jsx
+│       └── TemplateSelector.jsx
+├── utils/
+│   ├── scoreEngine.js          # ATS + strength scoring
+│   └── pdfExport.js            # html2canvas + jsPDF
+├── App.jsx
+└── index.css                   # Tailwind + design system
+```
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🛠 Tech Stack
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- **React 19** — Functional components + hooks
+- **Tailwind CSS 3** — Utility-first styling with dark mode
+- **jsPDF + html2canvas** — PDF generation
+- **react-icons** — Icon library
+- **LocalStorage** — Client-side persistence, zero backend
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+---
 
-### `npm run eject`
+## 🚀 Getting Started
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+# Clone the repo
+git clone https://github.com/yourusername/ai-resume-builder.git
+cd ai-resume-builder
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+# Install dependencies
+npm install
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+# Start dev server
+npm start
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+# Open in browser
+# http://localhost:3000
+```
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## ☁️ Deploy to Vercel
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Option 1: Vercel CLI
 
-### Code Splitting
+```bash
+npm install -g vercel
+npm run build
+vercel --prod
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Option 2: Vercel Dashboard (Recommended)
 
-### Analyzing the Bundle Size
+1. Push code to GitHub
+2. Go to [vercel.com/new](https://vercel.com/new)
+3. Import your repository
+4. Set **Build Command**: `npm run build`
+5. Set **Output Directory**: `build`
+6. Click **Deploy** ✅
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+The `vercel.json` in the root handles SPA routing automatically.
 
-### Making a Progressive Web App
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## 📸 Resume Templates
 
-### Advanced Configuration
+| Template | Style | Best For |
+|---|---|---|
+| **Modern Professional** | Two-column, indigo sidebar | General applications |
+| **ATS Friendly** | Single-column, clean text | Corporate, large companies |
+| **Developer Portfolio** | Dark header, project cards | Tech roles, startups |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+---
 
-### Deployment
+## 🏆 Built for Digital Heroes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+[![Digital Heroes](https://img.shields.io/badge/Built%20for-Digital%20Heroes-6366f1?style=for-the-badge)](https://digitalheroesco.com)
 
-### `npm run build` fails to minify
+This project was built as part of the Digital Heroes internship challenge.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+---
+
+## 📝 License
+
+MIT © Lathika Baddam

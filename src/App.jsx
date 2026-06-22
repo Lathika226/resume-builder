@@ -1,135 +1,205 @@
-import React, { useState, useRef } from 'react';
-import Form from './components/Form';
-import Preview from './components/Preview';
-import PDFDownload from './components/PDFDownload';
+import React, { useState, useMemo } from 'react';
+import { ResumeProvider, useResume } from './context/ResumeContext';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { calculateScores } from './utils/scoreEngine';
 
-/* ─── Default State ───────────────────────────────────────── */
-const defaultData = {
-  personal: {
-    name: '',
-    email: '',
-    phone: '',
-    location: '',
-    website: '',
-  },
-  summary: '',
-  experience: [{ company: '', role: '', duration: '', description: '' }],
-  education: [{ institution: '', degree: '', year: '' }],
-  skills: '',
+// Layout
+import Header from './components/layout/Header';
+import Footer from './components/layout/Footer';
+
+// Sections
+import PersonalInfo from './components/sections/PersonalInfo';
+import Summary from './components/sections/Summary';
+import Education from './components/sections/Education';
+import Skills from './components/sections/Skills';
+import Projects from './components/sections/Projects';
+import Certifications from './components/sections/Certifications';
+
+// Templates
+import ModernTemplate from './components/templates/ModernTemplate';
+import ATSTemplate from './components/templates/ATSTemplate';
+import DeveloperTemplate from './components/templates/DeveloperTemplate';
+
+// Panels
+import TemplateSelector from './components/panels/TemplateSelector';
+import ScorePanel from './components/panels/ScorePanel';
+
+// Icons
+import {
+  FiUser, FiFileText, FiBook, FiZap, FiCode, FiAward,
+  FiLayout, FiBarChart2, FiChevronDown, FiChevronUp
+} from 'react-icons/fi';
+
+const SECTIONS = [
+  { id: 'personal',       label: 'Personal Info',    icon: FiUser,      component: PersonalInfo },
+  { id: 'summary',        label: 'Summary',          icon: FiFileText,  component: Summary },
+  { id: 'education',      label: 'Education',        icon: FiBook,      component: Education },
+  { id: 'skills',         label: 'Skills',           icon: FiZap,       component: Skills },
+  { id: 'projects',       label: 'Projects',         icon: FiCode,      component: Projects },
+  { id: 'certifications', label: 'Certifications',   icon: FiAward,     component: Certifications },
+];
+
+const TEMPLATE_MAP = {
+  modern:    ModernTemplate,
+  ats:       ATSTemplate,
+  developer: DeveloperTemplate,
 };
 
-/* ─── App ─────────────────────────────────────────────────── */
-export default function App() {
-  const [data, setData] = useState(defaultData);
-  const [activeTab, setActiveTab] = useState('form'); // 'form' | 'preview'
-  const previewRef = useRef(null);
+/* ── Inner app: has access to context ─────────────────────── */
+function AppInner({ darkMode, onToggleDark }) {
+  const { resume } = useResume();
+  const [activeTemplate, setActiveTemplate] = useLocalStorage('resume_template', 'modern');
+  const [expandedSection, setExpandedSection] = useState('personal');
+  const [showScore, setShowScore] = useState(true);
+  const [activeTab, setActiveTab] = useState('form'); // mobile
 
-  const handleReset = () => {
-    if (window.confirm('Clear all data and start fresh?')) setData(defaultData);
-  };
+  const scores = useMemo(() => calculateScores(resume), [resume]);
+  const TemplateComponent = TEMPLATE_MAP[activeTemplate] || ModernTemplate;
+
+  const toggleSection = (id) =>
+    setExpandedSection((prev) => (prev === id ? null : id));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-slate-100">
-      {/* ── Top bar ── */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-indigo-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          {/* Brand */}
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">📄</span>
-            <div>
-              <h1 className="text-lg font-extrabold text-indigo-700 leading-none">
-                ResumeForge
-              </h1>
-              <p className="text-xs text-gray-400">Professional Resume Builder</p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors duration-300">
+      <Header darkMode={darkMode} onToggleDark={onToggleDark} />
 
-          {/* Actions */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleReset}
-              className="hidden sm:flex items-center gap-1 px-3 py-2 text-xs font-semibold text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              Reset
-            </button>
-            <PDFDownload previewRef={previewRef} name={data.personal.name} />
-          </div>
-        </div>
-      </header>
-
-      {/* ── Mobile tab switcher ── */}
-      <div className="lg:hidden flex border-b border-indigo-100 bg-white sticky top-16 z-40">
+      {/* Mobile tab switcher */}
+      <div className="lg:hidden flex sticky top-14 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         {['form', 'preview'].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`flex-1 py-3 text-sm font-semibold capitalize transition-all ${
+            className={`flex-1 py-2.5 text-sm font-semibold capitalize transition-all ${
               activeTab === tab
-                ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50'
-                : 'text-gray-500 hover:text-indigo-400'
+                ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 dark:text-indigo-400'
+                : 'text-slate-500 dark:text-slate-400 hover:text-indigo-400'
             }`}
           >
-            {tab === 'form' ? '✏️ Edit' : '👁️ Preview'}
+            {tab === 'form' ? '✏️ Edit Resume' : '👁️ Live Preview'}
           </button>
         ))}
       </div>
 
-      {/* ── Main ── */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {/* Form panel */}
-          <div
-            className={`${activeTab === 'preview' ? 'hidden lg:block' : 'block'}`}
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-indigo-50 p-6">
-              <div className="flex items-center gap-2 mb-5">
-                <span className="text-base font-bold text-gray-800">Resume Details</span>
-                <span className="text-xs bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full font-semibold">
-                  Live
-                </span>
+      <main className="flex-1 max-w-screen-2xl mx-auto w-full px-3 sm:px-4 xl:px-6 py-5">
+        <div className="flex gap-4 items-start h-full">
+
+          {/* ── LEFT PANEL: Form ───────────────────────────── */}
+          <div className={`w-full lg:w-[420px] xl:w-[460px] shrink-0 space-y-3 ${activeTab === 'preview' ? 'hidden lg:block' : 'block'}`}>
+
+            {/* Template selector card */}
+            <div className="card">
+              <div className="flex items-center gap-2 mb-3">
+                <FiLayout className="text-indigo-500" size={15} />
+                <h2 className="card-title">Resume Template</h2>
               </div>
-              <Form data={data} onChange={setData} />
+              <TemplateSelector activeTemplate={activeTemplate} onSelect={setActiveTemplate} />
+            </div>
+
+            {/* Score panel card */}
+            <div className="card">
+              <button
+                className="flex items-center justify-between w-full"
+                onClick={() => setShowScore((v) => !v)}
+              >
+                <div className="flex items-center gap-2">
+                  <FiBarChart2 className="text-indigo-500" size={15} />
+                  <h2 className="card-title">Resume Score</h2>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full text-white ${
+                    scores.strengthScore >= 80 ? 'bg-emerald-500' : scores.strengthScore >= 60 ? 'bg-amber-500' : 'bg-red-500'
+                  }`}>{scores.strengthScore}</span>
+                </div>
+                {showScore ? <FiChevronUp size={14} className="text-slate-400" /> : <FiChevronDown size={14} className="text-slate-400" />}
+              </button>
+              {showScore && (
+                <div className="mt-3">
+                  <ScorePanel scores={scores} />
+                </div>
+              )}
+            </div>
+
+            {/* Section accordion */}
+            {SECTIONS.map(({ id, label, icon: Icon, component: SectionComponent }) => (
+              <div key={id} className="card overflow-hidden">
+                <button
+                  onClick={() => toggleSection(id)}
+                  className="flex items-center justify-between w-full"
+                >
+                  <div className="flex items-center gap-2">
+                    <Icon className="text-indigo-500" size={15} />
+                    <h2 className="card-title">{label}</h2>
+                  </div>
+                  {expandedSection === id
+                    ? <FiChevronUp size={14} className="text-slate-400" />
+                    : <FiChevronDown size={14} className="text-slate-400" />}
+                </button>
+                {expandedSection === id && (
+                  <div className="mt-4 border-t border-slate-100 dark:border-slate-800 pt-4">
+                    <SectionComponent />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* ── RIGHT PANEL: Preview ───────────────────────── */}
+          <div className={`flex-1 min-w-0 ${activeTab === 'form' ? 'hidden lg:block' : 'block'}`}>
+            <div className="sticky top-[calc(3.5rem+1px)] lg:top-20">
+              {/* Preview header */}
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-slate-700 dark:text-slate-200">Live Preview</span>
+                  <span className="text-[10px] bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 px-2 py-0.5 rounded-full font-semibold">
+                    {activeTemplate === 'modern' ? 'Modern Pro' : activeTemplate === 'ats' ? 'ATS Friendly' : 'Dev Portfolio'}
+                  </span>
+                </div>
+                <span className="text-xs text-slate-400">A4 · 210×297mm</span>
+              </div>
+
+              {/* A4 Preview */}
+              <div
+                className="relative shadow-2xl dark:shadow-slate-900 rounded-lg overflow-hidden"
+                style={{ maxHeight: 'calc(100vh - 130px)', overflowY: 'auto' }}
+              >
+                {/* Watermark strip */}
+                <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 z-10" />
+                <div
+                  id="resume-preview-area"
+                  style={{ width: '100%', minHeight: '842px', background: '#fff' }}
+                >
+                  <TemplateComponent resume={resume} />
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Preview panel */}
-          <div
-            className={`lg:sticky lg:top-24 ${
-              activeTab === 'form' ? 'hidden lg:block' : 'block'
-            }`}
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-indigo-50 p-4">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-base font-bold text-gray-800">Live Preview</span>
-                <span className="text-xs text-gray-400">A4 Format</span>
-              </div>
-              <div className="overflow-auto max-h-[80vh] rounded-xl">
-                <Preview data={data} previewRef={previewRef} />
-              </div>
-            </div>
-          </div>
         </div>
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="mt-8 py-6 border-t border-indigo-100 text-center text-xs text-gray-400 space-y-1">
-        <p>
-          <a
-            href="https://digitalheroesco.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold text-white text-xs mb-2"
-            style={{ background: 'linear-gradient(135deg, #4338ca, #6366f1)' }}
-          >
-            🚀 Built for Digital Heroes
-          </a>
-        </p>
-        <p className="font-medium text-gray-500">Built by Your Name</p>
-        <p>your-email@example.com</p>
-      </footer>
+      <Footer />
     </div>
+  );
+}
+
+/* ── Root App with theme management ───────────────────────── */
+export default function App() {
+  const [darkMode, setDarkMode] = useLocalStorage('resume_dark_mode', false);
+
+  const handleToggleDark = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle('dark', next);
+      return next;
+    });
+  };
+
+  // Apply on mount
+  React.useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+  }, []); // eslint-disable-line
+
+  return (
+    <ResumeProvider>
+      <AppInner darkMode={darkMode} onToggleDark={handleToggleDark} />
+    </ResumeProvider>
   );
 }
